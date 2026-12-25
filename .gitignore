@@ -1,0 +1,10 @@
+.codex/
+.superpowers/
+.gradle/
+local.properties
+local-reference/
+build/
+**/build/
+*.jks
+*.keystore
+*.apk
