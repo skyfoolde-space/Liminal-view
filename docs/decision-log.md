@@ -40,3 +40,7 @@ This is the durable record of product intent; it distinguishes owner decisions, 
 Date | Decision ID | Status | Owner approval or evidence | Affected files | Consequence and next verification
 
 Only mark owner approval if explicit. Record actual technical findings separately from subjective direction or creative speculation.
+
+### 2026-12-25 · D17 and D21 · Task 1 Cloud evidence
+
+The proposed seven Android modules, API 29 minimum, compile and target 36, and Gradle 9.6.0 with AGP 9.4.0 built the labeled shell on Linux. See ADR-001 for toolchain evidence and outstanding compatibility review. D20 remains pending. Physical rendering decisions and production UI approval remain open.

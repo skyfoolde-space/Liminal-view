@@ -1,0 +1,66 @@
+package com.foundfootage.app;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.io.File;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.Before;
+import org.junit.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+public class ManifestTest {
+    private static final String ANDROID = "http://schemas.android.com/apk/res/android";
+    private Document manifest;
+
+    @Before
+    public void readSourceManifest() throws Exception {
+        File source = new File("src/main/AndroidManifest.xml");
+        assertTrue("Missing app manifest", source.isFile());
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        manifest = factory.newDocumentBuilder().parse(source);
+    }
+
+    @Test
+    public void engineeringShellRequestsNoPermissions() {
+        for (String tag : new String[] {"uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m"}) {
+            assertEquals(tag, 0, manifest.getElementsByTagName(tag).getLength());
+        }
+    }
+
+    @Test
+    public void mainActivityIsExportedToLauncher() {
+        NodeList activities = manifest.getElementsByTagName("activity");
+        for (int i = 0; i < activities.getLength(); i++) {
+            Element activity = (Element) activities.item(i);
+            String name = activity.getAttributeNS(ANDROID, "name");
+            if (!name.equals(".MainActivity") && !name.equals("com.foundfootage.app.MainActivity")) {
+                continue;
+            }
+            assertEquals("true", activity.getAttributeNS(ANDROID, "exported"));
+            NodeList filters = activity.getElementsByTagName("intent-filter");
+            for (int j = 0; j < filters.getLength(); j++) {
+                Element filter = (Element) filters.item(j);
+                if (contains(filter, "action", "android.intent.action.MAIN")
+                        && contains(filter, "category", "android.intent.category.LAUNCHER")) {
+                    return;
+                }
+            }
+        }
+        org.junit.Assert.fail("Missing launcher filter on MainActivity");
+    }
+
+    private static boolean contains(Element filter, String tag, String name) {
+        NodeList entries = filter.getElementsByTagName(tag);
+        for (int i = 0; i < entries.getLength(); i++) {
+            if (name.equals(((Element) entries.item(i)).getAttributeNS(ANDROID, "name"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
