@@ -1,0 +1,17 @@
+# Camera reference inventory
+
+Preparation only. [Design revision 1.1](../../docs/superpowers/specs/2026-12-25-found-footage-design.md), sections 6, 7 and 14.3, governs this work. Task 13 remains open. Gate F still needs physical Pixel 10 evidence.
+
+[The manifest](manifest.json) is an internal inventory. Only `clips` contains evidence. `clipFields` describes future records and does not implement validation. The coverage table reports 0 authorized clips across 8 profiles, all 24 required scene slots missing. No matched captures, measurements or reviews are on record. All eight profiles remain experimental and excluded from production claims. Report unavailable evidence or reviewers to the owner for sourcing or explicit deferral. Keep the launch scope unchanged pending that decision.
+
+## Future intake after approval
+
+1. Start with user-authorized originals, project-shot material or freely usable physical recordings with documented permission. Prefer first-generation media with known transfer history. Ask for camera and medium identification, a description of edits, and the original file if available. Exclude synthetic footage, copied entertainment scenes, commercial imagery and heavily processed clips of uncertain origin. This protocol authorizes no acquisition, spending or recruitment.
+2. Before accepting media, record the holder, evidence ID, acquisition date, permission scope including derivatives and reviewer access, attribution, restrictions and expiry. Confirm any necessary subject, location and audio permissions. Missing, conflicting or expired authority blocks use and coverage credit. Public visibility alone supplies no permission.
+3. Keep rights records, originals, renders and reviewer identities private outside the repository or in verified ignored local storage. Track by stable ID and non-sensitive locator. Never commit credentials, private links or media by default. Obtain the original checksum when available, verify against the received bytes and record SHA-256. Investigate mismatches before use. Record why any hash is unavailable. Give each transfer its own ID and preserve its parent relationship.
+4. Inspect playback, timing and provenance. Enter one record per authorized clip using every field in the dictionary. Record unknown facts explicitly. Link the [dossier](dossier-template.md) and annotate visible events by source time. Count distinct physical recordings across three different scenes per profile, targeting at least 10 usable seconds each. Flag short takes for replacement or explicit review. Re-encodes and repeated excerpts cannot fill gaps. Recompute coverage by profile version and scene after each change.
+5. Use the [capture protocol](../fixtures/chart-spec.md) and [review sheets](review-rubric.md) when authorized and equipped. Keep the neutral Pixel source separate from physical references. Preserve original decisions and record new evidence against the exact recipe revision.
+
+## Distribution boundary
+
+Default unconfirmed permission flags to false. Explicit internal permission supports only the observations and access covered by that permission. Internal-only material stays out of any bundled manifest, promotional content and uploads. Check each proposed use separately, including thumbnails, reviewer transfers and publication. Distribution alone grants no automatic promotional or upload clearance. Recheck terms before reuse and remove expired evidence from active counts. Never ship this inventory as an asset list.

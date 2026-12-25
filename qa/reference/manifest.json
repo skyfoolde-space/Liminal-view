@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "purpose": "internal_reference_inventory",
+  "status": "blocked",
+  "requiredScenes": ["daylight", "indoor_lowlight", "motion_transition"],
+  "targetDurationUs": 10000000,
+  "minimumClipsPerProfile": 3,
+  "clipFields": {
+    "id": "unique stable clip identifier",
+    "profile": {"id": "spec section 6 identifier", "version": "positive integer"},
+    "scene": "one requiredScenes value",
+    "durationUs": "positive integer measured from usable timeline",
+    "origin": "authorized source URL or private local locator",
+    "acquiredOn": "YYYY-MM-DD",
+    "rights": "authorization basis and permitted uses",
+    "rightsEvidenceRef": "private permission or license record identifier",
+    "rightsHolder": "owner or licensor reference",
+    "attribution": "required credit or documented waiver",
+    "restrictions": "conditions, audience, expiration and exclusions",
+    "internalUseAllowed": "boolean",
+    "distributionAllowed": "boolean",
+    "promotionAllowed": "boolean",
+    "uploadAllowed": "boolean",
+    "sha256": "64 hexadecimal characters or null with reason in unknowns",
+    "observations": "array of time-coded findings",
+    "unknowns": "array of unresolved details",
+    "dossierRef": "equipment, transfer and measurement record identifier"
+  },
+  "clips": [],
+  "coverage": [
+    {"profileId": "vhs_home", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "vhsc_family", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "hi8_field", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "minidv_handheld", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "pocket_digital", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "super8_color", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "film16_documentary", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"},
+    {"profileId": "cctv_analog", "authorizedClips": 0, "missingScenes": ["daylight", "indoor_lowlight", "motion_transition"], "status": "experimental"}
+  ],
+  "blockers": [
+    "No authorized physical references recorded for any profile",
+    "No matched neutral Pixel 10 captures or calibration measurements",
+    "No trained differentiation review or independent blind ratings"
+  ]
+}
