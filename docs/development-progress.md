@@ -71,3 +71,17 @@ Verified Linux build checkpoint `83145a5` on `development/foundation`. Task 1 re
 D20 approved. Tasks 3–12 and 14–18 may progress before physical qualification. Tasks 2 and 13 still require external evidence. The engineering interface may exercise real controls. The approved visual identity process still applies.
 
 - Tasks 3 and 10, host contracts. RED missing models and functions in Kotlin compiler. PASS `./gradlew :render-core:testDebugUnitTest --offline --rerun-tasks` (9 tests including immutability, precedence, domain, timing, overlap, crop and canvases). Added module definitions for Task 11. Native passes still pending at this checkpoint. CameraX 1.5.3, Room 2.8.5 with KSP 2.3.4, JSON and coroutines resolved for integration. The first dependency build hit unfinished camera and media tests, tracked by each implementer.
+
+### Session 01 · 2026-12-26 · Development under D20
+
+On `development/foundation`, the owner authorized implementation in parallel with Gate F (`a234af6`). This entry supersedes earlier sequential holds. All device and visual gates remain open.
+
+| Tasks | Integrated checkpoints | Evidence in this environment |
+|---|---|---|
+| 3, 4, 14, 15 · partial | `c053afd`, `5c5aba8` · resolved recipe, event time, eight experimental profiles, sixteen scenes, grades, domain-specific wear, saved presets | `./gradlew :render-core:testDebugUnitTest :presets:testDebugUnitTest --offline` (modules exercised separately). 9 core and 10 preset tests passed. No reference qualification. |
+| 5, 6 · partial | `4e98cc8`, `5bf36e7` · Room, source ownership, snapshot and restart handling | `./gradlew :projects:testDebugUnitTest :projects:assembleDebugAndroidTest --offline` · 24 JVM tests passed and Android tests compiled. |
+| 7, 8 · partial | `1dced09`, `0ac0e67`, `436d565`, `0671cb3` · CameraX, Camera2, lifecycle, controls, permissions and clean capture | `./gradlew :capture:testDebugUnitTest :capture:assembleDebugAndroidTest --offline` · 21 JVM tests passed and Android tests compiled. |
+| 9–12 · partial | `69eae06` · EGL targets, source transforms, temporal clock, fused GLES3 passes and deterministic graphics | `./gradlew :render-gl:testDebugUnitTest :render-gl:lintDebug :app:testDebugUnitTest --offline --continue` passed at this checkpoint, including five renderer and two manifest tests. `python3 qa/gl/check_shaders.py` compiled and linked five programs on Mesa llvmpipe, drew synthetic fields and verified repeatability, grain, field motion and tape behavior. |
+| 16, 17 · partial | `981b8f0` · SDR media validation, VFR and trim rules, MediaCodec AVC, AAC passthrough, cancellation | `./gradlew :media:testDebugUnitTest :media:assembleDebugAndroidTest :media:lintDebug --offline --max-workers=2` · 21 JVM tests passed, Android tests compiled and no lint errors. Trim uses complete AAC packets. |
+
+The Android tests have not run on hardware. Earlier software emulator attempts failed to boot reliably. Next integration work covers the shared viewfinder, editor, explicit publication and functional shell. The profile values are experimental, with no authorized camera reference material added.
