@@ -16,9 +16,27 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+// Run host UI tests on API 35 with JDK 17. Keep the runtime in Gradle's verified cache.
+val hostRuntime = configurations.create("hostRuntime") { isTransitive = false }
+val installHostRuntime = tasks.register<Sync>("installHostRuntime") {
+    from(hostRuntime)
+    into(layout.buildDirectory.dir("host-android"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(installHostRuntime)
+    maxHeapSize = "2g"
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("host-android").get().asFile.path)
 }
 
 dependencies {
+    hostRuntime(libs.android.host)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.compose.test)
+    testImplementation(libs.test.core)
     implementation(project(":capture"))
     implementation(project(":media"))
     implementation(project(":projects"))
