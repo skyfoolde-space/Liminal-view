@@ -10,4 +10,6 @@ android {
 
 dependencies {
     implementation(project(":render-core"))
+    implementation(libs.json)
+    testImplementation(libs.junit)
 }

@@ -7,3 +7,7 @@ android {
     compileSdk = 36
     defaultConfig { minSdk = 29 }
 }
+
+dependencies {
+    testImplementation(libs.junit)
+}

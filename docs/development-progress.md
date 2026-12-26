@@ -69,3 +69,5 @@ Verified Linux build checkpoint `83145a5` on `development/foundation`. Task 1 re
 ## 2026-12-26 UTC · Session 01 · development/foundation from 760f166
 
 D20 approved. Tasks 3–12 and 14–18 may progress before physical qualification. Tasks 2 and 13 still require external evidence. The engineering interface may exercise real controls. The approved visual identity process still applies.
+
+- Tasks 3 and 10, host contracts. RED missing models and functions in Kotlin compiler. PASS `./gradlew :render-core:testDebugUnitTest --offline --rerun-tasks` (9 tests including immutability, precedence, domain, timing, overlap, crop and canvases). Added module definitions for Task 11. Native passes still pending at this checkpoint. CameraX 1.5.3, Room 2.8.5 with KSP 2.3.4, JSON and coroutines resolved for integration. The first dependency build hit unfinished camera and media tests, tracked by each implementer.

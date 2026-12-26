@@ -11,8 +11,8 @@ android {
         applicationId = "com.foundfootage.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
@@ -33,4 +33,11 @@ dependencies {
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.test.androidJunit)
     androidTestImplementation(libs.compose.test)
+    implementation(libs.camera.core)
+    implementation(libs.coroutines.android)
+    implementation(libs.compose.material3)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.exif)
+    testImplementation(libs.coroutines.test)
 }
