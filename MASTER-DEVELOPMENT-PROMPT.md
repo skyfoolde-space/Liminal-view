@@ -1,5 +1,7 @@
 # Master development prompt for GPT-6.3 Astra
 
+**Session 01 · 2026-12-26 · Owner authorization D20.** Development may proceed in dependency-aware parallel slices including camera, rendering, experimental catalogs, Studio, storage and a functional engineering interface before physical qualification. The earlier sequential implementation holds below are historical. Gate F still requires measured Pixel 10 evidence and owner review. Calibration, safety, visual approval and release gates still apply.
+
 Copy everything below the horizontal rule into the first task in Codex Cloud after the Found Footage repository is loaded. Select Astra 6.3 in the model picker if offered. The prompt cannot itself change the model or grant unavailable tool access.
 
 ---

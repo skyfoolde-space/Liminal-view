@@ -1,5 +1,7 @@
 # Found Footage — Product Design Specification
 
+**Session 01 · 2026-12-26 · Owner authorization D20.** Development may proceed in dependency-aware parallel slices including camera, rendering, experimental catalogs, Studio, storage and a functional engineering interface before physical qualification. The earlier sequential implementation holds below are historical. Gate F still requires measured Pixel 10 evidence and owner review. Calibration, safety, visual approval and release gates still apply.
+
 **Revision:** 1.1 · Product and interface direction approved; final visual identity pending  
 **Date:** 2026-12-25  
 **Product:** Found Footage (working name)  

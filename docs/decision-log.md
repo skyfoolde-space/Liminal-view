@@ -23,7 +23,7 @@ This is the durable record of product intent; it distinguishes owner decisions, 
 | D17 | Proposed engineering defaults in approved plan | Package namespace, module names, 1 MiB preset import ceiling, test tolerances, compile/target SDK 36 and pinned stable baseline | Review official compatibility during Task 1. These are planned design values, not proof of current toolchain behavior. |
 | D18 | Pending | Actual historical references, review participants and physical secondary device | No paid licenses, equipment, location or recruitment authorized. Document missing evidence; request owner choice if blocked. |
 | D19 | Pending | Final chosen visual identity, tokens and prototypes | Direction approved; production styling gate V0 remains closed. |
-| D20 | Pending, not approved | Reorder pure platform-independent work ahead of the physical feasibility gate for Cloud-only access | Suggested after sandbox lacked SDK/phone; owner has not approved a change to task ordering. Follow current plan; ask before changing this gate. |
+| D20 | Owner approved 2026-12-26 | Develop independently testable components in parallel ahead of physical feasibility, including camera and GL integration | Session 01. Keep Pixel 10 claims, authentic calibration, final styling and release gated. |
 | D21 | Pending | Actual supported encoder/GPU path, Android dependency resolution, physical device performance | Establish Task 1 and Task 2 with evidence. Proposed stack is not a verified build. |
 | D22 | Rejected / non-goals | Exact app/game/scene copies, excessive glitch overlays, generative horror, full editor, cloud accounts, true infrared, 4K60 guarantee, public store launch | Product's identity and scope must remain distinct and practical. |
 

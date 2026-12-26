@@ -1,5 +1,7 @@
 # AGENTS.md — Found Footage
 
+**Session 01 · 2026-12-26 · Owner authorization D20.** Development may proceed in dependency-aware parallel slices including camera, rendering, experimental catalogs, Studio, storage and a functional engineering interface before physical qualification. The earlier sequential implementation holds below are historical. Gate F still requires measured Pixel 10 evidence and owner review. Calibration, safety, visual approval and release gates still apply.
+
 This file is the permanent project contract for Codex and other development agents. Read it before doing work. Found Footage is an original Android camera and non-destructive Studio for personal, believable found footage. It is **not** an AI horror generator, a generic VHS filter, a game, a social platform, or a copy of an existing app.
 
 ## 1. Required context and authority
