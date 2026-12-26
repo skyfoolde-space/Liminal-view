@@ -1,9 +1,8 @@
 # Found Footage — Development progress
 
-**Snapshot:** 2026-12-25  
-**Purpose:** A committed, portable continuation record, not a claim of implementation. It supersedes the temporary scratch execution ledger as the handoff starting point. Retain historical entries when updating.
+**Latest checkpoint · 2026-12-26** · [Session 01 engineering APK](#session-01-engineering-apk) is the current status. Earlier entries describe previous builds. D20 is approved. Pixel 10 qualification and final visual approval remain open.
 
-## Current milestone
+## Historical milestone · 2026-12-25
 
 - Product design specification v1.1 approved (visual direction only; final visual design pending).
 - Engineering plan approved; owner authorized development.
@@ -13,7 +12,7 @@
 - **No Android project modules, Kotlin production code, Gradle wrapper, APK, compile or real-device test exist yet.**
 - Spec and plan are authoritative; do not start over or invent completed work.
 
-## Task status
+## Historical task status
 
 | Range | State | Evidence / next action |
 |---|---|---|
@@ -34,7 +33,7 @@
 - Git archive and bundle of prior checkpoint verified; this current handoff preserves the tracked documentation and adds context. No APK or device test falsely marked passing.
 - No reference acquisition, hardware purchase, paid reviewer recruitment or external publication authorized or performed.
 
-## First permissible Cloud task
+## Historical first Cloud task
 
 Read root AGENTS and master prompt; inspect actual repository, branch, environment and dependencies; do Task 1 according to the approved plan as far as real evidence permits. Task 1 test gate cannot pass without actual required instrumentation. Record partial status if unavailable. Task 2 requires a real Pixel. If unavailable, present an explicit narrowly scoped proposed reordering of platform-independent work (no production device assumptions) for owner approval. The earlier suggestion to reorder was not approved. Documentation reference work may proceed in parallel under the existing plan. Do not silently weaken gates.
 
@@ -85,3 +84,15 @@ On `development/foundation`, the owner authorized implementation in parallel wit
 | 16, 17 · partial | `981b8f0` · SDR media validation, VFR and trim rules, MediaCodec AVC, AAC passthrough, cancellation | `./gradlew :media:testDebugUnitTest :media:assembleDebugAndroidTest :media:lintDebug --offline --max-workers=2` · 21 JVM tests passed, Android tests compiled and no lint errors. Trim uses complete AAC packets. |
 
 The Android tests have not run on hardware. Earlier software emulator attempts failed to boot reliably. Next integration work covers the shared viewfinder, editor, explicit publication and functional shell. The profile values are experimental, with no authorized camera reference material added.
+
+## Session 01 engineering APK
+
+2026-12-26 · `development/foundation` · Tasks 1, 3–12, 14–18, 22 and 24 **partial**. This is the first integrated personal build, version 0.2 (2), package `com.foundfootage.app`. The previous Task 1 APK was a shell.
+
+- `1cf3167`, `14cb9f2`, `884a898` connected CameraX, shared GLES rendering, bounded local import, Room projects, timed video encoding, verified MediaStore publication and the functional camera, Looks, Adjust, Archive and Studio surfaces.
+- `c995966`, `6910912`, `9a9420f` addressed microphone permission declaration in the library, private backup exclusions, capture surface stability, safe retries and host integration coverage. A test-only adapter supplies the same PNG bytes to the native Linux decoder because Android file descriptors are unavailable. Host tests use private picker and gallery providers. The separate device test uses actual MediaStore.
+- Initial failures included missing library permission lint, a Linux image decoder file-descriptor limitation, and a race looking up a recipe name before it loaded. The final runs below passed after fixes.
+- **PASS** `source /workspace/scratch/activate` then `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest --offline --continue`. All 105 host tests passed with no skips. App 15, capture 21, media 21, presets 10, projects 24, render-core 9, render-gl 5. Lint reported zero errors and 25 warnings across the modules, primarily version currency, storage estimates, platform EXIF and API style suggestions. **PASS** `./gradlew :app:testDebugUnitTest --rerun --offline` ran the 15 app tests again, including undo, redo, deferred reopen, external-source preservation, interrupted gallery copy and receipt checks.
+- **PASS** `python3 qa/gl/check_shaders.py` on Mesa ES 3.2 llvmpipe. **PASS** Build Tools 37.0.0 `apksigner verify --verbose --print-certs`, `zipalign -c -P 16 4`, `aapt dump permissions` and ZIP integrity. ARM64 native load segments are aligned to 16 KiB. The APK contains all six shader assets. Permissions are camera, microphone and the app-private AndroidX receiver permission. APK SHA-256 `205d443d715f1a39a74365ec6a685d7b0f42cdb110880b087f5d25da6233f2d7`.
+- **NOT RUN** connected tests, actual Pixel 10 recording and MediaStore output, codec and audio timing, sustained performance, thermal qualification, accessibility review and physical profile calibration. `adb devices` listed no devices. The earlier software emulator failed before instrumentation. Tasks 2 and 23 remain hardware-gated. No reference media or owner-approved final visual system has been supplied. DSP beyond original AAC or mute, seek history parity, HEVC and 4K qualification remain open.
+- Next, install on the Pixel 10, retain sources and check both rotations for photos and audible and silent video. Run the app device suite and the permission-gated camera fixture, then record Q1–Q16 evidence against the approved matrix. The launch UI remains an engineering design pending the three concepts and owner approval.
