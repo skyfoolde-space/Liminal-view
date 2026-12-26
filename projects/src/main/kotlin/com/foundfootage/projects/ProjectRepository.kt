@@ -17,12 +17,14 @@ import kotlinx.coroutines.withContext
 
 /** Application-scoped repository. Capture clients finish writing before reporting success or error. */
 class ProjectRepository internal constructor(
-    private val dao: ProjectDao,
-    private val files: OwnedFiles,
-    private val port: PublicationPort,
+    internal val dao: ProjectDao,
+    internal val files: OwnedFiles,
+    internal val port: PublicationPort,
     private val closeDatabase: () -> Unit = {},
 ) : Closeable {
     private val lock = Mutex()
+    // Process-local identity distinguishes a live producer from a previous process's stale row.
+    internal var live: String? = null
 
     val projects: Flow<List<MediaProject>> = dao.observe().map { rows ->
         rows.map { it.project() }
@@ -47,6 +49,7 @@ class ProjectRepository internal constructor(
             write {
                 val target = CaptureTarget(id, files.newSource(id, kind))
                 dao.create(ProjectRow(id, kind, System.currentTimeMillis(), imported, retainSource, recipeJson))
+                live = id
                 target
             }
         } catch (e: CancellationException) {
@@ -71,6 +74,7 @@ class ProjectRepository internal constructor(
         val source = checkNotNull(files.source(id, row.kind)) { "Source is missing or empty" }
         val ready = row.copy(state = ProjectState.SOURCE_READY, info = info, sourceBytes = source.length())
         dao.update(ready)
+        if (live == id) live = null
         listing.copy(row = ready).project()
     }
 
@@ -82,10 +86,39 @@ class ProjectRepository internal constructor(
     suspend fun saveEdit(id: String, recipeJson: String) = write {
         checkRecipe(recipeJson)
         val listing = requireIdle(id)
+        check(listing.row.job == null) { "Check the previous export before editing" }
         check(listing.row.info != null && listing.project().source != null)
         if (recipeJson != listing.row.recipeJson) {
             dao.update(listing.row.copy(recipeJson = recipeJson, state = ProjectState.SOURCE_READY, progress = 0f))
         }
+    }
+
+    /** Call at startup. Reconciliation does not launch renders or start a camera. */
+    suspend fun recover() = recoverInterrupted()
+
+    /** A retry starts over with a fresh temporary file, unless an earlier publish already succeeded. */
+    suspend fun render(
+        id: String,
+        renderTo: suspend (project: MediaProject, temp: File, checkpoint: suspend (Float) -> Unit) -> Unit,
+    ): String? = runRender(id, renderTo)
+
+    suspend fun cancel(id: String) = requestStop(id, ProjectState.CANCELED)
+
+    suspend fun defer(id: String) = requestStop(id, ProjectState.DEFERRED)
+
+    /** Call after the user deletes the exact public item. This operation only changes history. */
+    suspend fun forgetDerivative(id: String, uri: String) = write {
+        val listing = requireIdle(id)
+        val row = listing.row
+        check(row.job == null)
+        val old = listing.project()
+        if (uri !in old.derivatives) return@write
+        val state = when {
+            row.state != ProjectState.READY || old.derivatives.size > 1 -> row.state
+            old.source != null -> ProjectState.SOURCE_READY
+            else -> ProjectState.CANCELED
+        }
+        dao.forget(row.copy(state = state, progress = if (state == ProjectState.READY) 1f else 0f), uri)
     }
 
     /** Explicitly confirmed by the user. Public media and the user's original picker item stay intact. */
@@ -103,16 +136,17 @@ class ProjectRepository internal constructor(
         dao.drop(id)
     }
 
-    private suspend fun abandon(row: ProjectRow) {
+    internal suspend fun abandon(row: ProjectRow) {
         files.discardEmptySource(row.id, row.kind)
         val state = if (files.source(row.id, row.kind) != null) ProjectState.RECOVERABLE else ProjectState.FAILED
         dao.update(row.copy(state = state))
+        if (live == row.id) live = null
     }
 
-    private val ProjectRow.capturing: Boolean
+    internal val ProjectRow.capturing: Boolean
         get() = state == ProjectState.CAPTURING || state == ProjectState.SOURCE_FINALIZING
 
-    private fun Listing.project(): MediaProject {
+    internal fun Listing.project(): MediaProject {
         val source = when {
             row.state == ProjectState.RECOVERABLE -> files.source(row.id, row.kind)
             row.sourceBytes > 0 -> files.source(row.id, row.kind)?.takeIf { it.length() == row.sourceBytes }
@@ -125,13 +159,13 @@ class ProjectRepository internal constructor(
         )
     }
 
-    private suspend fun requireListing(id: String) = checkNotNull(dao.get(id)) { "Project is missing" }
+    internal suspend fun requireListing(id: String) = checkNotNull(dao.get(id)) { "Project is missing" }
 
-    private suspend fun requireIdle(id: String) = requireListing(id).also {
+    internal suspend fun requireIdle(id: String) = requireListing(id).also {
         check(!it.row.capturing && it.row.state != ProjectState.RENDERING) { "Project is busy" }
     }
 
-    private suspend fun <T> write(action: suspend () -> T): T = withContext(Dispatchers.IO) {
+    internal suspend fun <T> write(action: suspend () -> T): T = withContext(Dispatchers.IO) {
         lock.withLock { withContext(NonCancellable) { action() } }
     }
 

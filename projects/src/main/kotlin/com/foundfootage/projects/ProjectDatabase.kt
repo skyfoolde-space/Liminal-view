@@ -1,5 +1,6 @@
 package com.foundfootage.projects
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -27,6 +28,16 @@ internal data class ProjectRow(
     @Embedded val info: MediaInfo? = null,
     val sourceBytes: Long = 0,
     val progress: Float = 0f,
+    @Embedded(prefix = "job_") val job: RenderJob? = null,
+)
+
+// The project is locked for editing while its current recipe is part of an unfinished job.
+internal enum class Phase { RENDERING, PUBLISHING, PUBLISHED }
+
+internal data class RenderJob(
+    val id: String,
+    val phase: Phase = Phase.RENDERING,
+    val stop: ProjectState? = null,
 )
 
 /** One initial snapshot per project, plus one per verified publication. Never update prior recipes. */
@@ -70,6 +81,24 @@ internal abstract class ProjectDao {
         snapshot(Snapshot(projectId = row.id, token = row.id, uri = null, recipeJson = row.recipeJson))
     }
 
+    @Transaction
+    open suspend fun claim(row: ProjectRow) {
+        check(!busy()) { "Capture or export in progress" }
+        update(row)
+    }
+
+    @Transaction
+    open suspend fun recordPublication(row: ProjectRow, receipt: Snapshot) {
+        snapshot(receipt)
+        update(row)
+    }
+
+    @Transaction
+    open suspend fun forget(row: ProjectRow, uri: String) {
+        removeUri(row.id, uri)
+        update(row)
+    }
+
     @Query("SELECT EXISTS(SELECT 1 FROM projects WHERE state IN ('CAPTURING','SOURCE_FINALIZING','RENDERING'))")
     abstract suspend fun busy(): Boolean
 
@@ -95,7 +124,10 @@ internal abstract class ProjectDao {
     abstract fun observe(): Flow<List<Listing>>
 }
 
-@Database(entities = [ProjectRow::class, Snapshot::class], version = 1, exportSchema = true)
+@Database(
+    entities = [ProjectRow::class, Snapshot::class], version = 2, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 internal abstract class ProjectDatabase : RoomDatabase() {
     abstract fun projects(): ProjectDao
 }

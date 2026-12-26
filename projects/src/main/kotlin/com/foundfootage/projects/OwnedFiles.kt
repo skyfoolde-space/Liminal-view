@@ -28,14 +28,30 @@ internal class OwnedFiles(private val root: File) {
         }
     }
 
-    private fun path(directory: String, id: String, kind: MediaKind): File {
+    fun newRender(jobId: String, kind: MediaKind): File = path("renders", jobId, kind).also {
+        check(!Files.exists(it.toPath(), NOFOLLOW_LINKS))
+    }
+
+    fun checkRender(jobId: String, kind: MediaKind, source: File) {
+        val file = path("renders", jobId, kind)
+        check(Files.isRegularFile(file.toPath(), NOFOLLOW_LINKS) && file.length() > 0)
+        check(!Files.isSameFile(file.toPath(), source.toPath()))
+    }
+
+    fun discardRender(jobId: String, kind: MediaKind) {
+        // Unlinking a substituted symlink is safe. Never follow it or traverse its directory.
+        val file = path("renders", jobId, kind, unlink = true)
+        Files.deleteIfExists(file.toPath())
+    }
+
+    private fun path(directory: String, id: String, kind: MediaKind, unlink: Boolean = false): File {
         require(UUID.fromString(id).toString() == id)
         val dir = File(root.absoluteFile, directory)
         require(dir.canonicalFile == dir)
         check(dir.isDirectory || dir.mkdirs() || dir.isDirectory)
         val suffix = if (kind == MediaKind.PHOTO) "jpg" else "mp4"
         val file = File(dir, "$id.$suffix")
-        require(!Files.isSymbolicLink(file.toPath()))
+        require(unlink || !Files.isSymbolicLink(file.toPath()))
         return file
     }
 }

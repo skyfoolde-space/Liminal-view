@@ -29,6 +29,13 @@ internal object NoPublications : PublicationPort {
 
 /** Keeps immutable rows across repository restarts. SQL and real database reopen are device tested. */
 internal class MemoryDao : ProjectDao() {
+    var afterReceipt: () -> Unit = {}
+
+    override suspend fun recordPublication(row: ProjectRow, receipt: Snapshot) {
+        super.recordPublication(row, receipt)
+        afterReceipt()
+    }
+
     private val rows = mutableMapOf<String, ProjectRow>()
     private val snapshots = mutableListOf<Snapshot>()
     private val changed = MutableStateFlow(0)
