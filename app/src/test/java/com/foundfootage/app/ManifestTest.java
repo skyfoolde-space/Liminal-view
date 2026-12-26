@@ -41,6 +41,25 @@ public class ManifestTest {
     }
 
     @Test
+    public void privateStorageIsExcludedFromCloudBackupAndTransfer() throws Exception {
+        Element application = (Element) manifest.getElementsByTagName("application").item(0);
+        assertEquals("false", application.getAttributeNS(ANDROID, "fullBackupContent"));
+        assertEquals("@xml/storage_rules", application.getAttributeNS(ANDROID, "dataExtractionRules"));
+        Document rules = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new File("src/main/res/xml/storage_rules.xml"));
+        for (String category : new String[]{"cloud-backup", "device-transfer"}) {
+            Element scope = (Element) rules.getElementsByTagName(category).item(0);
+            NodeList excluded = scope.getElementsByTagName("exclude");
+            java.util.Set<String> domains = new java.util.HashSet<>();
+            for (int i = 0; i < excluded.getLength(); i++) {
+                Element item = (Element) excluded.item(i);
+                if (".".equals(item.getAttribute("path"))) domains.add(item.getAttribute("domain"));
+            }
+            assertTrue(domains.containsAll(java.util.Set.of("file", "sharedpref", "database", "root")));
+        }
+    }
+
+    @Test
     public void mainActivityIsExportedToLauncher() {
         NodeList activities = manifest.getElementsByTagName("activity");
         for (int i = 0; i < activities.getLength(); i++) {
