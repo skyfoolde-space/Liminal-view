@@ -26,8 +26,16 @@ public class ManifestTest {
     }
 
     @Test
-    public void engineeringShellRequestsNoPermissions() {
-        for (String tag : new String[] {"uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m"}) {
+    public void onlyCameraAndMicrophoneAreRequested() {
+        NodeList permissions = manifest.getElementsByTagName("uses-permission");
+        java.util.Set<String> actual = new java.util.HashSet<>();
+        for (int i = 0; i < permissions.getLength(); i++) {
+            actual.add(((Element) permissions.item(i)).getAttributeNS(ANDROID, "name"));
+        }
+        assertEquals(java.util.Set.of("android.permission.CAMERA", "android.permission.RECORD_AUDIO"), actual);
+        assertEquals("false", ((Element) manifest.getElementsByTagName("application").item(0))
+                .getAttributeNS(ANDROID, "allowBackup"));
+        for (String tag : new String[] {"uses-permission-sdk-23", "uses-permission-sdk-m"}) {
             assertEquals(tag, 0, manifest.getElementsByTagName(tag).getLength());
         }
     }
