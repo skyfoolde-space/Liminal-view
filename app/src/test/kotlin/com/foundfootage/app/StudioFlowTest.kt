@@ -110,6 +110,12 @@ class StudioFlowTest {
             !model.busy && model.archive.value.firstOrNull { it.id == project.id }?.state == ProjectState.DEFERRED
         }
         compose.onNodeWithText("Archive").performClick()
+        // Archive decodes frozen recipe names off the UI thread after the Room
+        // row arrives. Wait for that specific row before operating the control.
+        awaitCallbacks {
+            model.page == Page.ARCHIVE &&
+                compose.onAllNodesWithText("Hi8 Field Camera").fetchSemanticsNodes().size == 1
+        }
         compose.onNodeWithText("Hi8 Field Camera").performClick()
         awaitCallbacks { !model.busy }
         compose.runOnIdle {

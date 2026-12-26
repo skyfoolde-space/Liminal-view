@@ -115,7 +115,9 @@ internal class InstrumentModel(application: Application) : AndroidViewModel(appl
 
     private suspend fun save(id: String, snapshot: Edit) {
         val json = withContext(Dispatchers.Default) { codec.encodeEdit(snapshot) }
-        repo.saveEdit(id, json)
+        // Returning to Archive must work while a previous public copy is being
+        // reconciled. A retry with unchanged settings can reuse its original token.
+        if (repo.get(id)?.recipeJson != json) repo.saveEdit(id, json)
     }
 
     private suspend fun flush() {
@@ -233,15 +235,22 @@ internal class InstrumentModel(application: Application) : AndroidViewModel(appl
         run(Operation.EXPORT, "Export failed. Your source is safe. Check storage and try SD.") {
             flush()
             yield()
-            val uri = repo.render(project.id) { frozen, temp, checkpoint ->
-                renderDerivative(app, frozen, codec.decodeEdit(frozen.recipeJson, catalog), temp, checkpoint)
+            val uri = try {
+                repo.render(project.id) { frozen, temp, checkpoint ->
+                    renderDerivative(app, frozen, codec.decodeEdit(frozen.recipeJson, catalog), temp, checkpoint)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                // A provider can fail after committing the public row. Look it up
+                // before allowing another export or reporting a false failure.
+                val recovered = reconcileExport(project)
+                if (!recovered) throw failure
+                tell("Saved to the gallery.")
+                return@run
             }
             val current = checkNotNull(repo.get(project.id))
-            if (current.source == null) {
-                studio = null
-                editor = cameraEditor
-                page = Page.ARCHIVE
-            } else studio = current
+            reflectResult(current)
             tell(when {
                 uri != null -> "Saved to the gallery."
                 current.state == ProjectState.DEFERRED -> "Export paused. Restart it from Archive."
@@ -250,27 +259,44 @@ internal class InstrumentModel(application: Application) : AndroidViewModel(appl
         }
     }
 
+    private fun reflectResult(current: MediaProject) {
+        if (studio?.id != current.id) return
+        if (current.source == null) {
+            studio = null
+            editor = cameraEditor
+            page = Page.ARCHIVE
+        } else studio = current
+    }
+
+    private suspend fun reconcileExport(previous: MediaProject): Boolean {
+        repo.recover()
+        val current = checkNotNull(repo.get(previous.id))
+        reflectResult(current)
+        return current.state == ProjectState.READY && current.latestJobId != null &&
+            current.latestJobId != previous.latestJobId
+    }
+
     fun stopExport(defer: Boolean) {
-        val id = studio?.id ?: return
+        val project = studio ?: return
         if (operation != Operation.EXPORT || stopRequested) return
         stopRequested = true
         val job = rendering
         viewModelScope.launch {
             try {
-                if (defer) repo.defer(id) else repo.cancel(id)
+                if (defer) repo.defer(project.id) else repo.cancel(project.id)
             } catch (_: Exception) {
                 // The job may have completed or not acquired its reservation yet.
-            } finally {
-                job?.cancelAndJoin()
-                val item = repo.get(id)
-                if (item?.source != null) studio = item
-                else if (item != null) navigate(Page.ARCHIVE)
+            }
+            job?.cancelAndJoin()
+            try {
+                val saved = reconcileExport(project)
                 tell(when {
-                    item?.state == ProjectState.READY -> "Saved to the gallery."
+                    saved -> "Saved to the gallery."
                     defer -> "Export deferred. Restart it from Archive."
                     else -> "Export canceled. Your source is safe."
                 })
-            }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { tell("Could not check the last export. Reopen Archive to verify it.") }
         }
     }
 

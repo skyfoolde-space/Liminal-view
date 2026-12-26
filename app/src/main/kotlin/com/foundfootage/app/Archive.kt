@@ -77,7 +77,7 @@ private fun MediaProject.status() = when (state) {
 
 @Composable private fun ArchiveRow(item: MediaProject, model: InstrumentModel) {
     val context = LocalContext.current
-    val title by produceState("",item.recipeJson) {
+    val title by produceState(if (item.kind == MediaKind.PHOTO) "Photo" else "Video",item.recipeJson) {
         value = withContext(Dispatchers.Default) {
             runCatching { PresetCodec().decodeEdit(item.recipeJson,model.catalog).selection.label }
                 .getOrDefault("Unknown look")
