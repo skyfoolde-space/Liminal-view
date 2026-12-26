@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.camera.core)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
+    implementation(libs.lifecycle.runtime)
     implementation(libs.camera.video)
     implementation(libs.camera.view)
     implementation(libs.coroutines.android)
