@@ -35,7 +35,10 @@ import java.util.Locale
     var player by remember(project.id,generation) { mutableStateOf(Playback()) }
     var error by remember(project.id,generation) { mutableStateOf<String?>(null) }
     val view = remember(project.id,generation) {
-        Viewfinder(context,project,model.edit,{ player = it },{ error = it },{ generation++ })
+        val version = generation
+        Viewfinder(context,project,model.edit,{ player = it },{ error = it },{
+            if (generation == version && error == null) generation++
+        })
     }
     DisposableEffect(view,owner) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_PAUSE) view.pauseMovie() }

@@ -1,5 +1,6 @@
 package com.foundfootage.app
 
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -32,6 +33,13 @@ class MainActivity : ComponentActivity() {
                 DisposableEffect(awake) {
                     if (awake) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+                }
+                // Keep framing and the underlying camera surface stable for this take only.
+                val taking = model.operation == Operation.CAPTURE
+                DisposableEffect(taking) {
+                    val previous = requestedOrientation
+                    if (taking) requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
+                    onDispose { if (taking) requestedOrientation = previous }
                 }
                 Instrument(model)
             }
@@ -103,6 +111,6 @@ internal enum class Panel { LOOKS, ADJUST, SETTINGS, FRAME }
 @Composable internal fun Brand(modifier: Modifier = Modifier) {
     Column(modifier) {
         Heading("Found Footage")
-        Label("Engineering preview")
+        Label(androidx.compose.ui.res.stringResource(R.string.engineering_preview))
     }
 }

@@ -9,7 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.foundfootage.render_core.*
@@ -22,7 +23,7 @@ import com.foundfootage.render_core.*
         Panel.FRAME -> "Framing"
         Panel.SETTINGS -> "Camera settings"
     }
-    val height = LocalConfiguration.current.screenHeightDp.dp
+    val height = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     ModalBottomSheet(onDismissRequest = dismiss, containerColor = Plate, contentColor = Ivory,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),

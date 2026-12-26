@@ -68,7 +68,10 @@ private fun Context.granted(permission: String) = checkSelfPermission(permission
     var generation by remember { mutableIntStateOf(0) }
     var viewError by remember(generation) { mutableStateOf<String?>(null) }
     val view = remember(allowed, generation) {
-        if (allowed) Viewfinder(context, null, model.edit, {}, { viewError = it }, { generation++ }) else null
+        val version = generation
+        if (allowed) Viewfinder(context, null, model.edit, {}, { viewError = it }, {
+            if (generation == version && viewError == null) generation++
+        }) else null
     }
     val camera = remember(view, owner) { view?.let { CameraXSource(context, owner, it) } }
     val state = camera?.state?.collectAsStateWithLifecycle()?.value ?: CaptureState()
@@ -144,16 +147,9 @@ private fun Context.granted(permission: String) = checkSelfPermission(permission
                     runCatching { context.startActivity(settings) }.onFailure { grant.launch(Manifest.permission.CAMERA) }
                 } else grant.launch(Manifest.permission.CAMERA)
             }, pick)
-            viewError != null || state.phase == CapturePhase.ERROR -> {
-                Column(Modifier.align(Alignment.Center).padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Note(viewError ?: state.error?.message ?: "Camera unavailable.")
-                    Primary("Retry camera", Modifier.padding(top = 16.dp), !locked) { generation++ }
-                    Action("Import media", enabled = !locked, onClick = pick)
-                }
-            }
             view != null && camera != null -> {
                 Box(Modifier.align(Alignment.Center).aspectRatio(aspect)) {
-                    CameraImage(view, camera, state, model)
+                    key(view) { CameraImage(view, camera, state, model) }
                     if (state.phase == CapturePhase.BINDING) CircularProgressIndicator(Modifier.align(Alignment.Center))
                     if (state.locked) Action("Unlock focus", Modifier.align(Alignment.TopStart).background(Frame)) { camera.unlock() }
                     if (ready || state.phase == CapturePhase.RECORDING) {
@@ -161,6 +157,16 @@ private fun Context.granted(permission: String) = checkSelfPermission(permission
                             Modifier.align(Alignment.BottomCenter), enabled = !locked || state.phase == CapturePhase.RECORDING)
                     }
                 }
+            }
+        }
+        // Preserve the surface through a recoverable camera error. Removing the view
+        // would signal a lost surface and otherwise cause an automatic retry loop.
+        if (allowed && (viewError != null || state.phase == CapturePhase.ERROR)) {
+            Column(Modifier.fillMaxSize().background(Frame).verticalScroll(rememberScrollState()).padding(22.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Note(viewError ?: state.error?.message ?: "Camera unavailable.")
+                Primary("Retry camera", Modifier.padding(top = 16.dp), !locked) { generation++ }
+                Action("Import media", enabled = !locked, onClick = pick)
             }
         }
     }
